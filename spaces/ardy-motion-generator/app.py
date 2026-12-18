@@ -13,6 +13,7 @@ import spaces  # noqa: E402  (must be imported first, see module docstring)
 import os
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -24,6 +25,11 @@ REPO_DIR = APP_DIR / "ardy_repo"
 OUTPUT_DIR = REPO_DIR / "outputs"
 ARDY_GIT_URL = "https://github.com/nv-tlabs/ardy.git"
 LLAMA_REPO = "meta-llama/Meta-Llama-3-8B-Instruct"
+GENERATE_TIMEOUT_SECONDS = 110
+# Generated .npz/.mp4 files are copied into Gradio's cache when returned, so
+# the originals only need to outlive the request. Without cleanup every run
+# stays on the Space's disk until it fills up.
+OUTPUT_MAX_AGE_SECONDS = 60 * 60
 
 
 def ensure_ardy_installed() -> None:
@@ -81,35 +87,57 @@ def apply_fp16_compat_patch() -> None:
     print("Applied FP16 compatibility patch to ardy/model/load_model.py")
 
 
+def _axis_limits(values: np.ndarray) -> tuple:
+    low, high = float(values.min()), float(values.max())
+    if high - low < 1e-6:  # a motionless axis would give matplotlib equal limits
+        low, high = low - 0.5, high + 0.5
+    return low, high
+
+
 def render_skeleton_video(joints: np.ndarray, output_path: Path, fps: int = 20) -> None:
-    """Render a lightweight 3D joint-scatter animation as an MP4 preview."""
+    """Render a lightweight 3D joint-scatter animation as an MP4 preview.
+
+    The figure is built once and only the scatter positions change per frame.
+    Output is pixel-identical to creating a new figure for every frame.
+    """
     import matplotlib
 
     matplotlib.use("Agg")
     import imageio
     import matplotlib.pyplot as plt
 
-    x_min, x_max = float(joints[..., 0].min()), float(joints[..., 0].max())
-    y_min, y_max = float(joints[..., 2].min()), float(joints[..., 2].max())
-    z_min, z_max = float(joints[..., 1].min()), float(joints[..., 1].max())
+    fig = plt.figure(figsize=(5, 5), dpi=120)
+    ax = fig.add_subplot(111, projection="3d")
+    first = joints[0]
+    scatter = ax.scatter(first[:, 0], first[:, 2], first[:, 1], s=25, c="#7c5cff")
+    ax.set_xlim(*_axis_limits(joints[..., 0]))
+    ax.set_ylim(*_axis_limits(joints[..., 2]))
+    ax.set_zlim(*_axis_limits(joints[..., 1]))
+    ax.set_axis_off()
+    ax.set_box_aspect((1, 1, 1))
 
     writer = imageio.get_writer(str(output_path), fps=fps, codec="libx264", quality=8)
     try:
         for frame in joints:
-            fig = plt.figure(figsize=(5, 5), dpi=120)
-            ax = fig.add_subplot(111, projection="3d")
-            ax.scatter(frame[:, 0], frame[:, 2], frame[:, 1], s=25, c="#7c5cff")
-            ax.set_xlim(x_min, x_max)
-            ax.set_ylim(y_min, y_max)
-            ax.set_zlim(z_min, z_max)
-            ax.set_axis_off()
-            ax.set_box_aspect((1, 1, 1))
+            # Path3DCollection has no public 3D setter; _offsets3d is what
+            # matplotlib's own 3D animation examples update.
+            scatter._offsets3d = (frame[:, 0], frame[:, 2], frame[:, 1])
             fig.canvas.draw()
-            image = np.asarray(fig.canvas.buffer_rgba())[:, :, :3]
-            writer.append_data(image)
-            plt.close(fig)
+            writer.append_data(np.asarray(fig.canvas.buffer_rgba())[:, :, :3])
     finally:
         writer.close()
+        plt.close(fig)
+
+
+def remove_old_outputs(max_age_seconds: float = OUTPUT_MAX_AGE_SECONDS) -> None:
+    """Delete this Space's generated files once Gradio has had time to cache them."""
+    cutoff = time.time() - max_age_seconds
+    for path in OUTPUT_DIR.glob("space_*"):
+        try:
+            if path.is_file() and path.stat().st_mtime < cutoff:
+                path.unlink()
+        except OSError:
+            pass
 
 
 ensure_ardy_installed()
@@ -117,8 +145,67 @@ apply_fp16_compat_patch()
 
 
 @spaces.GPU(duration=120)
+def run_ardy(prompt, duration_seconds, diffusion_steps, history_frames, seed, hf_token):
+    """Run ARDY inference and return the .npz path.
+
+    Only the model run holds the ZeroGPU slot. Validation happens before it
+    and preview rendering (CPU-only matplotlib) after it, so neither spends
+    GPU quota nor counts against the 120 s duration.
+    """
+    output_name = f"space_{uuid.uuid4().hex[:8]}"
+
+    env = os.environ.copy()
+    env["HF_TOKEN"] = hf_token
+    env["HUGGING_FACE_HUB_TOKEN"] = hf_token
+
+    command = [
+        sys.executable,
+        "scripts/generate.py",
+        "--model",
+        "core8",
+        "--duration",
+        str(float(duration_seconds)),
+        "--diffusion_steps",
+        str(int(diffusion_steps)),
+        "--history_frames",
+        str(int(history_frames)),
+        "--seed",
+        str(int(seed)),
+        "--no-postprocess",
+        "--output",
+        output_name,
+        # The prompt is generate.py's positional argument. Without "--", a
+        # prompt such as "--help" or "-jump" is parsed as an option.
+        "--",
+        prompt,
+    ]
+    try:
+        result = subprocess.run(
+            command,
+            cwd=REPO_DIR,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=GENERATE_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        raise gr.Error(
+            f"ARDY generation took longer than {GENERATE_TIMEOUT_SECONDS} s and was stopped. "
+            "Try a shorter duration or fewer diffusion steps."
+        )
+    if result.returncode != 0:
+        tail = (result.stdout[-1500:] + "\n" + result.stderr[-1500:]).strip()
+        raise gr.Error(f"ARDY generation failed:\n{tail}")
+
+    npz_path = OUTPUT_DIR / f"{output_name}.npz"
+    if not npz_path.exists():
+        raise gr.Error("Generation finished but no output file was produced.")
+    return npz_path
+
+
 def generate_motion(prompt, duration_seconds, diffusion_steps, history_frames, seed):
-    if not prompt or not prompt.strip():
+    prompt = (prompt or "").strip()
+    if not prompt:
         raise gr.Error("Please enter a text prompt describing the motion.")
 
     hf_token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
@@ -132,52 +219,22 @@ def generate_motion(prompt, duration_seconds, diffusion_steps, history_frames, s
     if history_frames % 4 != 0 or history_frames <= 0:
         raise gr.Error("History frames must be a positive multiple of 4.")
 
-    run_id = uuid.uuid4().hex[:8]
-    output_name = f"space_{run_id}"
+    # A cleared Number box arrives as None.
+    seed = 0 if seed is None else int(seed)
 
-    env = os.environ.copy()
-    env["HF_TOKEN"] = hf_token
-    env["HUGGING_FACE_HUB_TOKEN"] = hf_token
-
-    command = [
-        sys.executable,
-        "scripts/generate.py",
-        prompt,
-        "--model",
-        "core8",
-        "--duration",
-        str(float(duration_seconds)),
-        "--diffusion_steps",
-        str(int(diffusion_steps)),
-        "--history_frames",
-        str(history_frames),
-        "--seed",
-        str(int(seed)),
-        "--no-postprocess",
-        "--output",
-        output_name,
-    ]
-    result = subprocess.run(
-        command, cwd=REPO_DIR, env=env, capture_output=True, text=True, timeout=110
-    )
-    if result.returncode != 0:
-        tail = (result.stdout[-1500:] + "\n" + result.stderr[-1500:]).strip()
-        raise gr.Error(f"ARDY generation failed:\n{tail}")
-
-    npz_path = OUTPUT_DIR / f"{output_name}.npz"
-    if not npz_path.exists():
-        raise gr.Error("Generation finished but no output file was produced.")
+    remove_old_outputs()
+    npz_path = run_ardy(prompt, duration_seconds, diffusion_steps, history_frames, seed, hf_token)
 
     motion = np.load(npz_path, allow_pickle=False)
     joints = motion["posed_joints"]
 
-    video_path = OUTPUT_DIR / f"{output_name}.mp4"
+    video_path = npz_path.with_suffix(".mp4")
     render_skeleton_video(joints, video_path, fps=20)
 
     status = (
         f"Generated {joints.shape[0]} frames "
         f"({joints.shape[0] / 20:.1f}s at 20 FPS) with {joints.shape[1]} joints. "
-        f"Seed: {int(seed)}."
+        f"Seed: {seed}."
     )
     return str(video_path), str(npz_path), status
 
@@ -214,7 +271,13 @@ CSS = """
 .gradio-container { max-width: 1000px !important; margin: auto !important; }
 """
 
-with gr.Blocks(css=CSS, title="ARDY Motion Generator — TheBuildAI") as demo:
+# delete_cache=(frequency, age) in seconds: Gradio's own copies of returned
+# videos and .npz files are pruned too, not just the originals above.
+with gr.Blocks(
+    css=CSS,
+    title="ARDY Motion Generator — TheBuildAI",
+    delete_cache=(OUTPUT_MAX_AGE_SECONDS, OUTPUT_MAX_AGE_SECONDS),
+) as demo:
     gr.HTML(BANNER_HTML)
 
     with gr.Row():
