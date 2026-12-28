@@ -35,6 +35,7 @@ All notebooks include **Gradio web UI**, **progress bars**, **error handling** a
 
 | Notebook | Description | Kaggle | Colab | Lightning AI | HuggingFace | Video |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|
+| **⚡ One Minute MiniMax H3** | **AI video with sound in about 1 min** on one Colab **L4** (uses compute units). Text/Image-to-Video, First + Last frame, 480p to 768p and an AI Story Mode (up to ~58 s). | — | [![Colab](https://img.shields.io/badge/Colab-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/cafermutluozkan/free-ai-notebooks/blob/master/notebooks/one-minute-minimax-h3-ai-video-generator-google-colab.ipynb) | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | — |
 | **🗣️ MiniMax H3 Lip Sync v2** | Photo + voice → **lip-synced talking video**, or two photos → an **AI podcast**. Cuts, up to 3 angles, Whisper transcript, voice cloning (30 languages). Free **T4 x2**. | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/cafermutluzkan/ultra-fast-minimax-h3-lip-sync-talking-videos) | — | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/lK7GaIAC6OE) |
 | **🎤 MiniMax H3 Music Video** | Song + singer photo → **lip-synced music video** with beat-synced cuts and an AI director. Up to 90 s, free **T4 x2**. | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/cafermutluzkan/ultra-fast-minimax-h3-music-video-free-ai-music) | — | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/itk7YdyDNVI) |
 | **⚡ Ultra Fast MiniMax H3** | **14.4 s video with sound in ~3 min** on free **T4 x2**. Text/Image-to-Video, First + Last frame and an AI Story Mode (up to ~46 s). | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/cafermutluzkan/ultra-fast-minimax-h3-free-ai-video-with-sound) | — | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=FpDKVxPuewg) |
@@ -61,7 +62,7 @@ All notebooks include **Gradio web UI**, **progress bars**, **error handling** a
 
 ### Google Colab
 1. Click the **Colab** badge
-2. **Runtime → Change runtime type → T4 GPU**
+2. **Runtime → Change runtime type → T4 GPU** (One Minute MiniMax H3 needs the **L4 GPU**)
 3. **Runtime → Run All**
 4. Wait for the **Gradio public URL**
 
