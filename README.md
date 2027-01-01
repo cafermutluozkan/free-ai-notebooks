@@ -1,6 +1,6 @@
 # 🚀 Free AI Notebooks — Image Upscaler (4K), Text-to-Video, AI Music Video, TTS & Music on Free GPU
 
-> **The largest collection of free, ready-to-run AI notebooks.** Run state-of-the-art models — **AI Image Upscaling & Restoration (4K)**, Text-to-Image, Text-to-Video, Image-to-Video, 3D Gaussian Splat, Text-to-Motion, Voice Cloning, Text-to-Speech, AI Music Generation — on **Kaggle**, **Google Colab**, **Lightning AI**, **HuggingFace Spaces**, **Paperspace** & **Vast.ai**. Zero setup. One-click launch. Free T4 GPU.
+> **The largest collection of free, ready-to-run AI notebooks.** Run state-of-the-art models — **MAGI-2 AI video with sound**, **AI Image Upscaling & Restoration (4K)**, Text-to-Image, Text-to-Video, Image-to-Video, 3D Gaussian Splat, Text-to-Motion, Voice Cloning, Text-to-Speech, AI Music Generation — on **Kaggle**, **Google Colab**, **Lightning AI**, **HuggingFace Spaces**, **Paperspace** & **Vast.ai**. Zero setup. One-click launch. Free T4 GPU.
 
 **Quick links:** [All notebooks](#-notebooks) · [Quick start](#-quick-start) · [FAQ](#-faq)
 
@@ -20,7 +20,7 @@
 | **🎨 Text-to-Image & Editing** | Krea-2-Turbo, Fibo 2.0 | 8-step fast generation, style presets, JSON prompts, image editing |
 | **🧊 3D** | TripoSplat | Single image → 3D Gaussian Splat |
 | **🕺 Motion** | NVIDIA ARDY | Real-time text-to-motion |
-| **🎬 Video Generation** | LTX-Video, MiniMax H3 (+ pi-H3), Wan2.1, HunyuanVideo | Text-to-Video, Image-to-Video, First/Last Frame, Reference-to-Video, AI Story Mode, AI Music Video (lip-sync), Talking Video & AI Podcast (lip-sync) |
+| **🎬 Video Generation** | MAGI-2 (482B), LTX-Video, MiniMax H3 (+ pi-H3), Wan2.1, HunyuanVideo | Text-to-Video, Image-to-Video, First/Last Frame, Reference-to-Video, AI Story Mode, AI Music Video (lip-sync), Talking Video & AI Podcast (lip-sync) |
 | **🗣️ Voice & Speech** | VoxCPM2, OmniVoice, MOSS-TTS, Qwen3-TTS | Voice Cloning, Text-to-Speech, Voice Design |
 | **🎵 Music Generation** | ACE-Step, HeartMuLa | AI Music, LoRA Training |
 | **📝 Transcription** | Cohere Transcribe | ASR, 14+ Languages |
@@ -35,6 +35,7 @@ All notebooks include **Gradio web UI**, **progress bars**, **error handling** a
 
 | Notebook | Description | Kaggle | Colab | Lightning AI | HuggingFace | Video |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|
+| **🎬 MAGI-2: Free AI Video Generator with Sound** | Run **MAGI-2**, the **482-billion-parameter** video model by Sand AI, on free Kaggle **T4 x2** with the TheBuildAI T4 x2 Engine. Text-to-Video and Image-to-Video with voices, sound effects and music, and videos up to 20 s with several scenes. Made to run for free, not to be fast: **5 s take 52 min, 20 s take 136 min** (measured). Non-commercial model license. | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/muratozkan26/magi-2-free-ai-video-with-sound-on-t4-x2) | — | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/sand-ai/MAGI-2) | — |
 | **⚡ One Minute MiniMax H3** | **14.4 s video with sound in 1 min 21 s** on Colab **L4** (uses compute units), or **~2.5-3 min** on free Kaggle **T4 x2** with Spark-Attn. Text/Image-to-Video, First + Last frame, 480p and 720p, and an AI Story Mode (up to ~58 s). | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/cafermutluzkan/minimax-h3-spark-free-ai-video-generator) | [![Colab](https://img.shields.io/badge/Colab-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/cafermutluozkan/free-ai-notebooks/blob/master/notebooks/one-minute-minimax-h3-ai-video-generator-google-colab.ipynb) | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | — |
 | **🗣️ MiniMax H3 Lip Sync v2** | Photo + voice → **lip-synced talking video**, or two photos → an **AI podcast**. Cuts, up to 3 angles, Whisper transcript, voice cloning (30 languages). Free **T4 x2**. | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/cafermutluzkan/ultra-fast-minimax-h3-lip-sync-talking-videos) | — | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/lK7GaIAC6OE) |
 | **🎤 MiniMax H3 Music Video** | Song + singer photo → **lip-synced music video** with beat-synced cuts and an AI director. Up to 90 s, free **T4 x2**. | [![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/cafermutluzkan/ultra-fast-minimax-h3-music-video-free-ai-music) | — | — | [![HF](https://img.shields.io/badge/Model-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/MiniMaxAI/MiniMax-H3) | [![YouTube](https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/itk7YdyDNVI) |
@@ -55,7 +56,7 @@ All notebooks include **Gradio web UI**, **progress bars**, **error handling** a
 
 ### Kaggle (Recommended for Video)
 1. Click the **Kaggle** badge → "Copy & Edit"
-2. **Settings → Accelerator → GPU T4 x1**
+2. **Settings → Accelerator → GPU T4 x1** (MAGI-2 needs **GPU T4 x2**)
 3. **Settings → Internet → ON**
 4. Click **Run All**
 5. Wait for the **Gradio public URL** in the output
@@ -81,7 +82,7 @@ All notebooks include **Gradio web UI**, **progress bars**, **error handling** a
 
 ## 💡 Pro Tips
 
-- **First run downloads models** (~5-20 GB). Subsequent runs use cache.
+- **First run downloads models** (~5-20 GB, MAGI-2 about 133 GB). Subsequent runs use cache.
 - **VRAM running out?** Lower resolution (512×512) or reduce frames (25).
 - **Want faster generation?** Reduce inference steps (15-20).
 - **Need longer videos?** Use frame interpolation tools after generation.
@@ -102,6 +103,12 @@ All notebooks include **Gradio web UI**, **progress bars**, **error handling** a
 
 ## ❓ FAQ
 
+**How can I run MAGI-2 for free?**
+Open the [MAGI-2 Kaggle notebook](https://www.kaggle.com/code/muratozkan26/magi-2-free-ai-video-with-sound-on-t4-x2), click *Copy & Edit*, choose **GPU T4 x2**, turn **Internet** on and click *Run All*. About 25 minutes later you get a private link to a web page where you write your prompt. No graphics card of your own and no paid API.
+
+**How long does MAGI-2 take on Kaggle's free T4 x2?**
+Measured in December 2026 at 896x512 with sound and 8 steps: 52 minutes for a 5-second video and 136 minutes for a 20-second video with four scenes.
+
 **Is there a free AI image upscaler that runs on Kaggle or Colab?**
 Yes — the HYPIR notebooks above upscale and restore images up to 4K on a free T4 GPU with a Gradio web UI.
 
@@ -109,7 +116,7 @@ Yes — the HYPIR notebooks above upscale and restore images up to 4K on a free 
 Output is capped at 4096×4096 so a single T4 doesn't run out of memory. The notebook now downscales the input automatically to fit; use a lower upscale factor (1×–2×) for very large photos.
 
 **Can I use the results commercially?**
-HYPIR's code and weights are non-commercial only. Check each model's license before commercial use.
+HYPIR's code and weights are non-commercial only. MAGI-2 and the videos made with it are non-commercial only too, and its license counts income from ads as commercial. Check each model's license before commercial use.
 
 **Do I need to install anything?**
 No. Everything runs in the browser on Kaggle, Colab or Lightning AI — just enable a GPU.
@@ -141,7 +148,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## 📜 License
 
-Notebook code is open-source under [MIT License](LICENSE). Models downloaded by the notebooks keep their own licenses (e.g. HYPIR is non-commercial only).
+Notebook code is open-source under [MIT License](LICENSE). Models downloaded by the notebooks keep their own licenses (e.g. HYPIR and MAGI-2 are non-commercial only).
+
+**Exception:** the MAGI-2 notebook is not under the MIT License. The TheBuildAI T4 x2 Engine and TheBuildAI Studio in it are © 2026 TheBuildAI, free to run in the notebook for personal, non-commercial use. To use them anywhere else, write to info@thebuildai.tech. The open-source projects it builds on keep their own licenses, listed at the end of the notebook.
 
 ---
 
